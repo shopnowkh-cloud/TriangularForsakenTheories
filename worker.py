@@ -168,7 +168,7 @@ async def handle_update(update: dict, token: str, env):
     buttons = await get_buttons(env)
     keyboard = build_public_keyboard(buttons)
 
-    if any(kw in text.lower() for kw in TRIGGER_KEYWORDS):
+    if text.lower().startswith("/start"):
         await send_message(token, chat_id,
             "👋 សូមជ្រើសរើសពី keyboard ខាងក្រោម:",
             reply_markup=keyboard)
