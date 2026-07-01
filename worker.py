@@ -7,7 +7,7 @@ TRIGGER_KEYWORDS = ["សួស្តី", "hello", "hi", "ជំនួយ", "hel
 ADMIN_KEYBOARD = {
     "keyboard": [
         ["➕ បន្ថែមប៊ូតុង", "🗑️ លុបប៊ូតុង"],
-        ["📋 មើលប៊ូតុងទាំងអស់"],
+        ["✏️ កែប្រែប៊ូតុង", "📋 មើលប៊ូតុងទាំងអស់"],
     ],
     "resize_keyboard": True,
 }
@@ -116,6 +116,16 @@ async def handle_admin_private(token, chat_id, user_id, text, env):
             await send_message(token, chat_id, "\n".join(lines), reply_markup=ADMIN_KEYBOARD)
         return
 
+    if text == "✏️ កែប្រែប៊ូតុង":
+        if not buttons:
+            await send_message(token, chat_id, "📋 មិនទាន់មានប៊ូតុងទេ។\nប្រើ *➕ បន្ថែមប៊ូតុង* ដើម្បីបន្ថែមមុន។", reply_markup=ADMIN_KEYBOARD)
+            return
+        await set_state(env, user_id, {"step": "edit_select"})
+        await send_message(token, chat_id,
+            "✏️ សូមជ្រើសប៊ូតុងដែលចង់*កែប្រែ*សារឆ្លើយតប:",
+            reply_markup=build_remove_keyboard(buttons))
+        return
+
     if text == "❌ បោះបង់":
         await clear_state(env, user_id)
         await send_message(token, chat_id, "↩️ បានបោះបង់។", reply_markup=ADMIN_KEYBOARD)
@@ -149,6 +159,30 @@ async def handle_admin_private(token, chat_id, user_id, text, env):
         else:
             await send_message(token, chat_id, "❌ រកមិនឃើញប៊ូតុងនេះ។ សូមជ្រើសម្តងទៀត។",
                 reply_markup=build_remove_keyboard(buttons))
+        return
+
+    if step == "edit_select":
+        if text in buttons:
+            current = buttons[text]
+            preview = current[:100] + "..." if len(current) > 100 else current
+            await set_state(env, user_id, {"step": "edit_reply", "name": text})
+            await send_message(token, chat_id,
+                f"✏️ ប៊ូតុង: *{text}*\n\n📄 សារបច្ចុប្បន្ន:\n_{preview}_\n\n💬 សូមវាយ *សារថ្មី* ដើម្បីជំនួស:",
+                reply_markup={"keyboard": [["❌ បោះបង់"]], "resize_keyboard": True})
+        else:
+            await send_message(token, chat_id, "❌ រកមិនឃើញប៊ូតុងនេះ។ សូមជ្រើសម្តងទៀត។",
+                reply_markup=build_remove_keyboard(buttons))
+        return
+
+    if step == "edit_reply":
+        btn_name = state.get("name", "")
+        if btn_name in buttons:
+            buttons[btn_name] = text
+            await save_buttons(env, buttons)
+        await clear_state(env, user_id)
+        await send_message(token, chat_id,
+            f"✅ បានកែប្រែប៊ូតុង *{btn_name}* ដោយជោគជ័យ!\n\n💬 សារថ្មី:\n_{text}_",
+            reply_markup=ADMIN_KEYBOARD)
         return
 
     await send_message(token, chat_id,
