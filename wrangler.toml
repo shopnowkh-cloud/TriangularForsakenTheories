@@ -5,3 +5,7 @@ compatibility_flags = ["python_workers"]
 
 [placement]
 mode = "smart"
+
+[[kv_namespaces]]
+binding = "BUTTONS"
+id = "562fbb12b18644ddbbb7a6d08c39f07b"
