@@ -68,7 +68,19 @@ async def send_message(token, chat_id, text, reply_markup=None, parse_mode="Mark
     if reply_markup is not None:
         payload["reply_markup"] = reply_markup
     headers = Headers.new({"Content-Type": "application/json"}.items())
-    await fetch(url, method="POST", headers=headers, body=json.dumps(payload, ensure_ascii=False))
+    resp = await fetch(url, method="POST", headers=headers, body=json.dumps(payload, ensure_ascii=False))
+    data = await resp.json()
+    data = data.to_py()
+    if data.get("ok"):
+        return data["result"]["message_id"]
+    return None
+
+
+async def delete_message(token, chat_id, message_id):
+    url = f"https://api.telegram.org/bot{token}/deleteMessage"
+    payload = {"chat_id": chat_id, "message_id": message_id}
+    headers = Headers.new({"Content-Type": "application/json"}.items())
+    await fetch(url, method="POST", headers=headers, body=json.dumps(payload))
 
 
 async def handle_admin_private(token, chat_id, user_id, text, env):
@@ -169,9 +181,16 @@ async def handle_update(update: dict, token: str, env):
     keyboard = build_public_keyboard(buttons)
 
     if text.lower().startswith("/start"):
-        await send_message(token, chat_id,
+        if not is_admin:
+            return
+        start_msg_id = message.get("message_id")
+        bot_msg_id = await send_message(token, chat_id,
             "👋 សូមជ្រើសរើសពី keyboard ខាងក្រោម:",
             reply_markup=keyboard)
+        if start_msg_id:
+            await delete_message(token, chat_id, start_msg_id)
+        if bot_msg_id:
+            await delete_message(token, chat_id, bot_msg_id)
         return
 
     if text in buttons:
