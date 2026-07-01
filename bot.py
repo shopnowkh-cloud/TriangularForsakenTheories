@@ -20,7 +20,7 @@ TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN")
 TRIGGER_KEYWORDS = ["សួស្តី", "hello", "hi", "ជំនួយ", "help"]
 
 KEYBOARD_BUTTONS = [
-    [KeyboardButton("វេនសម្អាតខែកក្កដា")],
+    [KeyboardButton("វេនសម្អាត")],
 ]
 REPLY_MARKUP = ReplyKeyboardMarkup(
     KEYBOARD_BUTTONS,
