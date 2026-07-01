@@ -20,8 +20,7 @@ TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN")
 TRIGGER_KEYWORDS = ["សួស្តី", "hello", "hi", "ជំនួយ", "help"]
 
 KEYBOARD_BUTTONS = [
-    [KeyboardButton("📋 ព័ត៌មាន"), KeyboardButton("📞 ទំនាក់ទំនង")],
-    [KeyboardButton("❓ ជំនួយ"), KeyboardButton("🔙 ត្រឡប់")],
+    [KeyboardButton("📋 ព័ត៌មាន")],
 ]
 REPLY_MARKUP = ReplyKeyboardMarkup(
     KEYBOARD_BUTTONS,
@@ -53,23 +52,6 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text(
             "ℹ️ *ព័ត៌មាន*\nBot នេះជួយអ្នកក្នុង group ដោយបង្ហាញ keyboard ស្វ័យប្រវត្តិ។",
             parse_mode="Markdown",
-            reply_markup=REPLY_MARKUP,
-        )
-    elif text == "📞 ទំនាក់ទំនង":
-        await update.message.reply_text(
-            "📞 *ទំនាក់ទំនង*\nសូមទំនាក់ទំនងតាម: @admin",
-            parse_mode="Markdown",
-            reply_markup=REPLY_MARKUP,
-        )
-    elif text == "❓ ជំនួយ":
-        await update.message.reply_text(
-            "❓ *ជំនួយ*\nវាយ: `សួស្តី`, `hello`, `hi`, `ជំនួយ`, ឬ `help` ដើម្បីបង្ហាញ keyboard ។",
-            parse_mode="Markdown",
-            reply_markup=REPLY_MARKUP,
-        )
-    elif text == "🔙 ត្រឡប់":
-        await update.message.reply_text(
-            "🔙 បានត្រឡប់ទៅ menu ដើម។",
             reply_markup=REPLY_MARKUP,
         )
 
